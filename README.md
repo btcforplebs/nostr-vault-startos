@@ -58,7 +58,7 @@ Owner rights are always NIP-98/NIP-42.
 
 ## Backups
 
-`main` and `startos` volumes, rsync with `exclude: ['/mesh/key/']`. A restored box makes a new mesh npub on first
+`main` and `startos` volumes, rsync with `exclude: ['/mesh/key/', '/mesh/npub', '/mesh/status.json']`. A restored box makes a new mesh npub on first
 start and the owner adds it under My Devices again; the old key never leaves the box.
 
 ## Not in this package
