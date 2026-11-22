@@ -1,9 +1,10 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.2.3-beta.10:0',
+  version: '3.2.3-beta.10:1',
   releaseNotes: {
-    en_US: 'First StartOS package of Nostr Vault.',
+    en_US:
+      'The mesh is offered only on LAN addresses: loopback and the StartOS bridge are left out.',
   },
   migrations: {
     up: async () => {},

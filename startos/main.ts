@@ -2,7 +2,7 @@ import { meshStatus } from './fileModels/mesh'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { bridgeGateway, dataDir, meshUdpPort, uiPort } from './utils'
+import { dataDir, isLanIpv4, meshUdpPort, uiPort } from './utils'
 
 /** status.json is written every 5 s; older than this, nv-mesh is not running. */
 const meshStaleSeconds = 30
@@ -13,21 +13,24 @@ export const main = sdk.setupMain(async ({ effects }) => {
     throw new Error(i18n('Set the owner npub before starting Nostr Vault'))
   }
 
-  // The LAN IPv4 addresses StartOS forwards the mesh port on. nv-mesh offers these to own devices instead of the
+  // The LAN IPv4 addresses StartOS forwards the mesh port on (not the bridge, loopback, or ones the user turned off). nv-mesh offers these to own devices instead of the
   // container's bridge address, which a phone can't reach (nostr-vault linux/mesh/README.md, NV_MESH_LAN_ADDR).
   const lanAddrs =
     (await sdk.host
-      .getOwn(effects, 'mesh', (host) =>
-        (host?.bindingRanges[meshUdpPort]?.addresses.available ?? [])
+      .getOwn(effects, 'mesh', (host) => {
+        const addrs = host?.bindingRanges[meshUdpPort]?.addresses
+        const off = new Set((addrs?.disabled ?? []).map(([h]) => h))
+        return (addrs?.available ?? [])
           .filter(
             (a) =>
               !a.public &&
               a.metadata.kind === 'ipv4' &&
-              a.metadata.gateway !== bridgeGateway,
+              isLanIpv4(a.hostname, a.metadata.gateway) &&
+              !off.has(a.hostname),
           )
           .map((a) => a.hostname)
-          .sort(),
-      )
+          .sort()
+      })
       .const()) ?? []
 
   const env: Record<string, string> = {

@@ -30,7 +30,7 @@ Environment set by `startos/main.ts`:
 | `NV_UPDATE_VIA` | `startos` | havend answers `managed`; the web app says to update from the Marketplace |
 | `NV_MOVE_ROOT` | empty | Storage › Move is off; StartOS owns the disk |
 | `NV_MESH_UDP_PORT` | `47821` | A fixed port StartOS forwards (below) |
-| `NV_MESH_LAN_ADDR` | the server's LAN IPv4s on the `mesh` range | Offered to own devices instead of the `lxcbr0` bridge address. Unset when StartOS lists none: the mesh still works through relays and seeds |
+| `NV_MESH_LAN_ADDR` | the server's LAN IPv4s on the `mesh` range, minus `lxcbr0`, `lo`, 127/8, 169.254/16 and addresses the user turned off | Offered to own devices instead of the `lxcbr0` bridge address. Unset when StartOS lists none: the mesh still works through relays and seeds |
 
 Reading the LAN addresses with `.const()` restarts the box when they change (a new DHCP lease).
 

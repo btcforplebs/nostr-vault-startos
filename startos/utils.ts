@@ -15,8 +15,15 @@ export const meshUdpPorts = 2
 /** The box's data folder in the image (NV_DATA_DIR). The `main` volume is mounted here. */
 export const dataDir = '/data'
 
-/** The StartOS bridge gateway: never a LAN address a phone can reach. */
-export const bridgeGateway = 'lxcbr0'
+/**
+ * Whether an IPv4 address StartOS lists for a binding is one a phone on the LAN can reach. StartOS also lists the
+ * container bridge (gateway `lxcbr0`, 10.0.3.1) and loopback (gateway `lo`, 127.0.0.1); nv-mesh refuses those in
+ * NV_MESH_LAN_ADDR and would exit at every start (seen on StartOS 0.4.2.1).
+ */
+export function isLanIpv4(hostname: string, gateway: string): boolean {
+  if (gateway === 'lxcbr0' || gateway === 'lo') return false
+  return !/^(127\.|169\.254\.|0\.)/.test(hostname)
+}
 
 /** A bech32 npub, as linux/supervise.sh checks it. */
 export const npubPattern = '^npub1[02-9ac-hj-np-z]{58}$'
