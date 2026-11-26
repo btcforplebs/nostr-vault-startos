@@ -13,12 +13,13 @@ export const manifest = setupManifest({
   // main: the vault's data folder (/data in the image). startos: this package's own settings.
   volumes: ['main', 'startos'],
   images: {
-    // The box image, nostr-vault linux/Dockerfile, both arches in one OCI archive (see UPDATING.md).
-    // A store release swaps this for the published image pinned by digest:
-    //   source: { dockerTag: 'ghcr.io/btcforplebs/nostr-vault-linux:<version>@sha256:<index digest>' }
+    // The box image, nostr-vault linux/Dockerfile, published by its linux-image.yml workflow and pinned by the
+    // multi-arch index digest (see UPDATING.md). For a local test build, use
+    //   source: { ociLayout: { path: './image/nostr-vault-linux.oci.tar' } }
     'nostr-vault': {
       source: {
-        ociLayout: { path: './image/nostr-vault-linux.oci.tar' },
+        dockerTag:
+          'ghcr.io/btcforplebs/nostr-vault-linux:3.3.0@sha256:88abfa008d58425c2ef7c01d0af208669f133d915ba55daac8317550ce8efd97',
       },
       arch: ['x86_64', 'aarch64'],
       emulateMissing: false,
