@@ -48,7 +48,9 @@ Owner rights are always NIP-98/NIP-42.
 
 - **Web Interface**: port 8080 listening.
 - **Mesh**: reads `mesh/status.json` (written every 5 s). Starting, stale (> 30 s, failure), nv-mesh's own error
-  (failure), "Waiting for a device" when no device is listed, else up.
+  (failure), "Waiting for a device" when no device is listed. Running: counts the owner's devices with a session,
+  `direct` (also in `peers`) or `through a public seed` (in `sessions` only, nostr-vault `MeshReach`). Up 30 s+ with
+  no link at all, not even a seed: "The network blocks the mesh (UDP)" (failure).
 
 ## Actions
 

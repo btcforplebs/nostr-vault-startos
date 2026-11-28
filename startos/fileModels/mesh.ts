@@ -16,6 +16,11 @@ export const meshStatus = FileHelper.json(
     running: z.boolean().catch(false),
     npub: z.string().nullable().catch(null),
     devices: z.number().catch(0),
+    uptime_s: z.number().catch(0),
+    /** Npubs the engine has a direct link to (own devices and public seeds). */
+    peers: z.array(z.string()).catch([]),
+    /** Npubs with an end-to-end session; one not in `peers` is reached only through a public seed (3.3.1+). */
+    sessions: z.array(z.string()).catch([]),
     error: z.string().nullable().catch(null),
     updated: z.number().catch(0),
   }),

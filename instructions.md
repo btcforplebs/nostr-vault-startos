@@ -20,6 +20,9 @@ address or LAN IP needs your server's root CA installed and trusted, as for ever
 
 The **Mesh** health check says "Waiting for a device" until the first device is added. Away from home, devices
 reach the box through the mesh's relays and seeds, with no router ports. On the same network they link directly.
+Once a device is connected, the check says how many are on the mesh directly and how many through a public seed
+(slower: the direct UDP link was blocked). If it says the network blocks the mesh, nothing on UDP gets out: check
+the router or firewall in front of the server.
 
 ## Updates
 

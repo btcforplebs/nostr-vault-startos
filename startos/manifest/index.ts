@@ -19,7 +19,7 @@ export const manifest = setupManifest({
     'nostr-vault': {
       source: {
         dockerTag:
-          'ghcr.io/btcforplebs/nostr-vault-linux:3.3.0@sha256:88abfa008d58425c2ef7c01d0af208669f133d915ba55daac8317550ce8efd97',
+          'ghcr.io/btcforplebs/nostr-vault-linux:3.3.1-linux@sha256:5f2676d9eb65237ff9112b018f802fc949b9a3614dfdc4f40b15b08844aa20f3',
       },
       arch: ['x86_64', 'aarch64'],
       emulateMissing: false,
