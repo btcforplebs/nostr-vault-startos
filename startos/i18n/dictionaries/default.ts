@@ -25,7 +25,11 @@ const dict = {
   'The mesh is starting': 21,
   'The mesh stopped reporting': 22,
   'Waiting for a device: add the box npub (Actions > Show box npub) under Profile > Mesh > My Devices': 23,
-  'The mesh is up for your devices': 24,
+  'Devices on the mesh': 24,
+  direct: 25,
+  'through a public seed (slower)': 26,
+  'The network blocks the mesh (UDP): nothing linked, not even a public seed': 27,
+  'The mesh is up, no device connected right now': 28,
 } as const
 
 /**

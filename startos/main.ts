@@ -1,4 +1,4 @@
-import { meshStatus } from './fileModels/mesh'
+import { meshDevices, meshStatus } from './fileModels/mesh'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -6,6 +6,8 @@ import { dataDir, isLanIpv4, meshUdpPort, uiPort } from './utils'
 
 /** status.json is written every 5 s; older than this, nv-mesh is not running. */
 const meshStaleSeconds = 30
+/** nostr-vault MeshReach.blockedAfter: seeds usually link in a few seconds. */
+const meshBlockedAfterSeconds = 30
 
 export const main = sdk.setupMain(async ({ effects }) => {
   const owner = await storeJson.read((s) => s.owner).const(effects)
@@ -106,11 +108,36 @@ export const main = sdk.setupMain(async ({ effects }) => {
           if (s.error) {
             return { result: 'failure', message: s.error }
           }
+          if (!s.running) {
+            return { result: 'loading', message: i18n('The mesh is starting') }
+          }
+          // nostr-vault MeshReach, per device: a session with a direct link is direct, one without is through a
+          // public seed. Count only the owner's devices: the box also holds sessions with strangers reading the
+          // mesh door (read_anyone) and with other vaults it opened, and those are not "devices on the mesh".
+          const own = new Set((await meshDevices.read().once()) ?? [])
+          const mine = s.sessions.filter((n) => own.has(n))
+          const direct = mine.filter((n) => s.peers.includes(n)).length
+          const viaSeed = mine.length - direct
+          if (direct || viaSeed) {
+            return {
+              result: 'success',
+              message: viaSeed
+                ? `${i18n('Devices on the mesh')}: ${direct} ${i18n('direct')}, ${viaSeed} ${i18n('through a public seed (slower)')}`
+                : `${i18n('Devices on the mesh')}: ${direct} ${i18n('direct')}`,
+            }
+          }
+          // Up a while with public seeds on (nv-mesh always turns them on) and not even a seed linked.
+          if (s.uptime_s >= meshBlockedAfterSeconds && s.peers.length === 0) {
+            return {
+              result: 'failure',
+              message: i18n(
+                'The network blocks the mesh (UDP): nothing linked, not even a public seed',
+              ),
+            }
+          }
           return {
             result: 'success',
-            message: s.running
-              ? i18n('The mesh is up for your devices')
-              : i18n('The mesh is starting'),
+            message: i18n('The mesh is up, no device connected right now'),
           }
         },
       },
