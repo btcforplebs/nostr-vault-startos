@@ -1,4 +1,4 @@
-import { meshStatus } from './fileModels/mesh'
+import { meshDevices, meshStatus } from './fileModels/mesh'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
@@ -111,10 +111,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
           if (!s.running) {
             return { result: 'loading', message: i18n('The mesh is starting') }
           }
-          // nostr-vault MeshReach: a session with a direct link is direct, one without is through a public seed.
-          // The box only answers its owner's devices, so its sessions are theirs.
-          const direct = s.sessions.filter((n) => s.peers.includes(n)).length
-          const viaSeed = s.sessions.length - direct
+          // nostr-vault MeshReach, per device: a session with a direct link is direct, one without is through a
+          // public seed. Count only the owner's devices: the box also holds sessions with strangers reading the
+          // mesh door (read_anyone) and with other vaults it opened, and those are not "devices on the mesh".
+          const own = new Set((await meshDevices.read().once()) ?? [])
+          const mine = s.sessions.filter((n) => own.has(n))
+          const direct = mine.filter((n) => s.peers.includes(n)).length
+          const viaSeed = mine.length - direct
           if (direct || viaSeed) {
             return {
               result: 'success',

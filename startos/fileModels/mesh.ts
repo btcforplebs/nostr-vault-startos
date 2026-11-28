@@ -25,3 +25,35 @@ export const meshStatus = FileHelper.json(
     updated: z.number().catch(0),
   }),
 )
+
+/**
+ * mesh-devices.json: the owner's devices, which havend writes and nv-mesh reads (NV_MESH_DEVICES unset here).
+ * It can be `["npub1…"]`, `[{"npub": "npub1…", …}]` or `{"devices": [ … ]}` (nostr-vault linux/mesh/src/main.rs
+ * read_devices). Anything else reads as no devices.
+ */
+export const meshDevices = FileHelper.json(
+  { base: sdk.volumes.main, subpath: './mesh-devices.json' },
+  z
+    .union([
+      z.array(z.unknown()),
+      z
+        .looseObject({ devices: z.array(z.unknown()) })
+        .transform((o) => o.devices),
+    ])
+    .catch([])
+    .transform((list) =>
+      list
+        .map((e) =>
+          typeof e === 'string'
+            ? e
+            : e &&
+                typeof e === 'object' &&
+                typeof (e as { npub?: unknown }).npub === 'string'
+              ? (e as { npub: string }).npub
+              : '',
+        )
+        // nv-mesh writes npubs re-encoded (lowercase); bech32 allows all-caps, so match on lowercase.
+        .map((n) => n.trim().toLowerCase())
+        .filter((n) => n.startsWith('npub1')),
+    ),
+)
